@@ -14,5 +14,6 @@ services:
       HOMEPAGE_VAR_PIHOLE_PI_KEY: 'paste-pi-app-password-here'
       HOMEPAGE_VAR_PIHOLE_NAS_KEY: 'paste-nas-app-password-here'
       HOMEPAGE_VAR_JELLYFIN_KEY: 'paste-jellyfin-key-here'
+      HOMEPAGE_VAR_WUD_KEY: 'paste-wud-token-here'
     volumes:
       - /share/Container/homepage/config:/app/config

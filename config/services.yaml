@@ -44,3 +44,12 @@
           type: uptimekuma
           url: http://<NAS_IP>:3001
           slug: home
+
+    - What's Up Docker:
+        icon: whats-up-docker.png
+        href: http://<NAS_IP>:3002
+        description: Container updates
+        widget:
+          type: whatsupdocker
+          url: http://<NAS_IP>:3002
+          key: "{{HOMEPAGE_VAR_WUD_KEY}}"

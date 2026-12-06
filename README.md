@@ -12,20 +12,20 @@
 
 # Homepage Installation and Configuration on a QNAP NAS
 
-This tutorial outlines the installation of [Homepage](https://gethomepage.dev/) on a QNAP TS-433, running in [Container Station](https://www.qnap.com/en-us/software/container-station) as a Docker Compose application. The dashboard is a single page for the services already running on the LAN: both Pi-holes, [Jellyfin](https://github.com/Aaron-Myers011/jellyfin-qnap), a link to the NAS admin page, and [Uptime Kuma](https://github.com/Aaron-Myers011/uptime-kuma-qnap), plus CPU and memory use and a clock.
+This tutorial outlines the installation of [Homepage](https://gethomepage.dev/) on a QNAP TS-433, running in [Container Station](https://www.qnap.com/en-us/software/container-station) as a Docker Compose application. The dashboard is a single page for the services already running on the LAN: both Pi-holes, [Jellyfin](https://github.com/Aaron-Myers011/jellyfin-qnap), a link to the NAS admin page, [Uptime Kuma](https://github.com/Aaron-Myers011/uptime-kuma-qnap), and [What's Up Docker](https://github.com/Aaron-Myers011/wud-qnap), plus CPU and memory use and a clock.
 
 Commands and settings below follow the official Homepage and QNAP Container Station documentation. Replace placeholders such as `<NAS_IP>`, `<PI_IP>`, `<Your/Timezone>`, and the key fields with values from your own network. The ready-to-paste Compose file is [docker-compose.yml](docker-compose.yml). The dashboard layout is in [config/](config/).
 
-This sits alongside [Backup Pi-hole on a QNAP NAS](https://github.com/Aaron-Myers011/pihole-backup-qnap), [Uptime Kuma on a QNAP NAS](https://github.com/Aaron-Myers011/uptime-kuma-qnap), and [Automatic Raspberry Pi backups to a NAS](https://github.com/Aaron-Myers011/pi-backup-to-nas).
+This sits alongside [Backup Pi-hole on a QNAP NAS](https://github.com/Aaron-Myers011/pihole-backup-qnap), [Uptime Kuma on a QNAP NAS](https://github.com/Aaron-Myers011/uptime-kuma-qnap), [Automatic Raspberry Pi backups to a NAS](https://github.com/Aaron-Myers011/pi-backup-to-nas), and [What's Up Docker on a QNAP NAS](https://github.com/Aaron-Myers011/wud-qnap).
 
 ## Overview
 
 To set up Homepage on the NAS, you will need to do the following:
 
 1. Create `/share/Container/homepage/config` and upload the four YAML files from [config/](config/). If File Station reports files with the same name, choose **Overwrite**.
-2. Get three keys: a Pi-hole v6 app password on the Pi, another on the NAS Pi-hole, and a Jellyfin API key. Keep the keys out of the config files.
+2. Get the keys: a Pi-hole v6 app password on the Pi, another on the NAS Pi-hole, a Jellyfin API key, and (once What's Up Docker is running) a WUD personal API token. Keep the keys out of the config files.
 3. In Uptime Kuma, create a status page named `Home` with the slug `home`, add your monitors, and click **Save**.
-4. Create a Container Station **Application** from the Docker Compose YAML, using host networking, and paste the three keys into the environment variables.
+4. Create a Container Station **Application** from the Docker Compose YAML, using host networking, and paste the keys into the environment variables.
 5. Open `http://<NAS_IP>:3000` and confirm the tiles show live data.
 
 ## Hardware and network
@@ -42,8 +42,9 @@ Do not add a `ports:` list when `network_mode: host` is set. Official Docker doc
 - Pi-hole v6 on a Raspberry Pi, and the [backup Pi-hole](https://github.com/Aaron-Myers011/pihole-backup-qnap) on the NAS
 - [Jellyfin](https://github.com/Aaron-Myers011/jellyfin-qnap) on the NAS (optional, but used for the media tile)
 - [Uptime Kuma](https://github.com/Aaron-Myers011/uptime-kuma-qnap) on the NAS, with monitors already added
+- [What's Up Docker](https://github.com/Aaron-Myers011/wud-qnap) on the NAS (optional, but used for the container-updates tile)
 - A computer on the same LAN, used to create the application and finish setup
-- A password manager for the three API keys or app passwords
+- A password manager for the API keys and app passwords
 
 ## Create the config folder and upload the files
 
@@ -66,7 +67,7 @@ Upload these before you create the application, if you can. If Homepage has alre
 
 The keys do not go in these files. The widgets reference them as `{{HOMEPAGE_VAR_...}}`, and the real values live only in the Compose environment in Container Station.
 
-## Get the three keys
+## Get the keys
 
 Homepage uses these to pull live stats for the tiles. Keep each one in a password manager.
 
@@ -95,6 +96,18 @@ If you already created app passwords for [nebula-sync](https://github.com/Aaron-
 
 <!-- screenshot: Jellyfin API Keys page, with the key cropped -->
 
+### What's Up Docker token
+
+The What's Up Docker tile needs a **personal API token**, not the WUD admin password. Create that token after WUD is running, as described in the [What's Up Docker guide](https://github.com/Aaron-Myers011/wud-qnap).
+
+1. In WUD, open **My Profile**, then **Personal API Tokens**, and create a token.
+2. Save it in your password manager.
+3. Put it in `HOMEPAGE_VAR_WUD_KEY` in the Homepage Compose environment.
+
+The widget `key` is a bearer token and takes precedence over a username and password. The tile shows **Monitoring** and **Updates**. On this setup, that read 6 watched and 0 updates.
+
+<!-- screenshot: WUD Personal API Tokens page, with the token cropped -->
+
 ## Create the Uptime Kuma status page
 
 Homepage's Uptime Kuma widget reads a **status page**, not the main dashboard. The slug in `services.yaml` is `home`.
@@ -121,7 +134,7 @@ This is the same path used for Jellyfin, the backup Pi-hole, and Uptime Kuma: an
 5. In the Container Station editor only, replace:
    - `<Your/Timezone>` with an [IANA time zone name](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones) in `Area/Location` form, for example `America/Phoenix`
    - `<NAS_IP>` in `HOMEPAGE_ALLOWED_HOSTS` with the NAS LAN address, keeping the `:3000`
-   - `paste-pi-app-password-here`, `paste-nas-app-password-here`, and `paste-jellyfin-key-here` with the three keys, with no `<` or `>` around the values
+   - `paste-pi-app-password-here`, `paste-nas-app-password-here`, `paste-jellyfin-key-here`, and `paste-wud-token-here` with the keys, with no `<` or `>` around the values
 6. Click **Validate** so Container Station can highlight formatting errors.
 7. Click **Create** and wait for the image to pull.
 8. Confirm the application shows as **running**, with container `homepage`.
@@ -139,6 +152,7 @@ services:
       HOMEPAGE_VAR_PIHOLE_PI_KEY: 'paste-pi-app-password-here'
       HOMEPAGE_VAR_PIHOLE_NAS_KEY: 'paste-nas-app-password-here'
       HOMEPAGE_VAR_JELLYFIN_KEY: 'paste-jellyfin-key-here'
+      HOMEPAGE_VAR_WUD_KEY: 'paste-wud-token-here'
     volumes:
       - /share/Container/homepage/config:/app/config
 ```
@@ -156,7 +170,7 @@ What each line is doing:
 - **`network_mode: host`** puts Homepage on the NAS network stack, so widgets can reach Uptime Kuma, both Pi-holes, and Jellyfin by their LAN addresses. See [Troubleshooting](#uptime-kuma-tile-times-out-etimedout).
 - **`TZ: '<Your/Timezone>'`** keeps the clock widget aligned with the rest of the household.
 - **`HOMEPAGE_ALLOWED_HOSTS: '<NAS_IP>:3000'`** is required, as of Homepage v1.0, for any host other than `localhost`. Use the NAS address and port exactly as you type them in the browser. If you add more hosts, make the list comma-separated with no spaces.
-- **`HOMEPAGE_VAR_*`** are the three keys. Homepage replaces `{{HOMEPAGE_VAR_...}}` in any config file with these values, so the keys stay out of the YAML on the share.
+- **`HOMEPAGE_VAR_*`** are the keys (two Pi-hole app passwords, the Jellyfin API key, and the What's Up Docker token). Homepage replaces `{{HOMEPAGE_VAR_...}}` in any config file with these values, so the keys stay out of the YAML on the share.
 - **`/share/Container/homepage/config:/app/config`** is the layout you uploaded. If you remove and recreate the application later, this path is reused and the tiles stay put.
 - **`restart: unless-stopped`** starts the container again after a reboot or a crash, unless you have stopped it yourself.
 
@@ -184,7 +198,7 @@ The files in [config/](config/) are ordinary Homepage YAML. Change the title in 
 
 - **DNS** — primary Pi-hole on the Pi, and the backup on the NAS. Both widgets use `type: pihole` and `version: 6`, which is required for the v6 API. The primary URL has no port; the backup admin UI is on `8081`.
 - **Media** — Jellyfin, with `version: 2`, `enableBlocks`, and `enableNowPlaying`, plus a simple link to the QTS admin page on port `8080`. Newer Jellyfin releases (10.12 and later) reject the older `/emby` API path; `version: 2` is what fixes that 404.
-- **Monitoring** — Uptime Kuma, with `slug: home`.
+- **Monitoring** — Uptime Kuma, with `slug: home`, and [What's Up Docker](https://github.com/Aaron-Myers011/wud-qnap), whose widget uses a personal API token as `key` and shows how many containers are watched and how many have updates.
 
 The keys in those widgets look like this:
 
@@ -241,6 +255,12 @@ Environment variables must start with `HOMEPAGE_VAR_` (or `HOMEPAGE_FILE_`). The
 - Check that nothing else on the NAS already bound 3000 before you created the app. On this NAS, 3000 was free.
 - After a major QTS update, applications can be left stopped even with `restart: unless-stopped`. Start `homepage` once in Container Station.
 
+### The What's Up Docker tile shows an API error
+
+- Confirm you created a personal API token in WUD under **My Profile > Personal API Tokens**, and that it is in `HOMEPAGE_VAR_WUD_KEY` with no `<` or `>` around it.
+- The widget URL must be `http://<NAS_IP>:3002`. WUD is published on 3002 because Homepage already holds port 3000.
+- After adding the environment variable, Recreate Homepage. Details are in the [What's Up Docker guide](https://github.com/Aaron-Myers011/wud-qnap).
+
 ### A tile is stale after a config change
 
 - Restart the application after editing files in `/share/Container/homepage/config`.
@@ -271,10 +291,12 @@ Environment variables must start with `HOMEPAGE_VAR_` (or `HOMEPAGE_FILE_`). The
 - [Pi-hole widget](https://gethomepage.dev/widgets/services/pihole/)
 - [Jellyfin widget](https://gethomepage.dev/widgets/services/jellyfin/)
 - [Uptime Kuma widget](https://gethomepage.dev/widgets/services/uptimekuma/)
+- [What's Up Docker widget](https://gethomepage.dev/widgets/services/whatsupdocker/)
 - [How to use Container Station 3](https://www.qnap.com/en-us/how-to/tutorial/article/how-to-use-container-station-3)
 - [QNAP TS-433](https://www.qnap.com/en-us/product/ts-433)
 - [Backup Pi-hole on a QNAP NAS](https://github.com/Aaron-Myers011/pihole-backup-qnap)
 - [Uptime Kuma on a QNAP NAS](https://github.com/Aaron-Myers011/uptime-kuma-qnap)
+- [What's Up Docker on a QNAP NAS](https://github.com/Aaron-Myers011/wud-qnap)
 - [Automatic Raspberry Pi backups to a NAS](https://github.com/Aaron-Myers011/pi-backup-to-nas)
 - [Jellyfin on a QNAP NAS](https://github.com/Aaron-Myers011/jellyfin-qnap)
 - [Pi-hole on a Raspberry Pi](https://github.com/Aaron-Myers011/Pi-Hole)
