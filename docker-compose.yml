@@ -1,0 +1,18 @@
+# Paste this into Container Station when creating the application.
+# Replace the placeholders there. Do not put real passwords or API keys in this repo file.
+# Do not add a ports: list; port mappings are ignored (and can confuse things)
+# when network_mode: host is set.
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TZ: '<Your/Timezone>'
+      HOMEPAGE_ALLOWED_HOSTS: '<NAS_IP>:3000'
+      HOMEPAGE_VAR_PIHOLE_PI_KEY: 'paste-pi-app-password-here'
+      HOMEPAGE_VAR_PIHOLE_NAS_KEY: 'paste-nas-app-password-here'
+      HOMEPAGE_VAR_JELLYFIN_KEY: 'paste-jellyfin-key-here'
+    volumes:
+      - /share/Container/homepage/config:/app/config

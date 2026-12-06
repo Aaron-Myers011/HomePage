@@ -1,0 +1,46 @@
+- DNS:
+    - Pi-hole (Pi):
+        icon: pi-hole.png
+        href: http://<PI_IP>/admin/
+        description: Primary DNS
+        widget:
+          type: pihole
+          url: http://<PI_IP>
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_PI_KEY}}"
+    - Pi-hole (NAS):
+        icon: pi-hole.png
+        href: http://<NAS_IP>:8081/admin/
+        description: Backup DNS
+        widget:
+          type: pihole
+          url: http://<NAS_IP>:8081
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_NAS_KEY}}"
+
+- Media:
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://<NAS_IP>:8096
+        description: Media server
+        widget:
+          type: jellyfin
+          url: http://<NAS_IP>:8096
+          key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          version: 2
+          enableBlocks: true
+          enableNowPlaying: true
+    - QNAP NAS:
+        icon: qnap.png
+        href: http://<NAS_IP>:8080
+        description: QTS admin
+
+- Monitoring:
+    - Uptime Kuma:
+        icon: uptime-kuma.png
+        href: http://<NAS_IP>:3001
+        description: Service monitoring
+        widget:
+          type: uptimekuma
+          url: http://<NAS_IP>:3001
+          slug: home
