@@ -1,8 +1,0 @@
-- resources:
-    cpu: true
-    memory: true
-- datetime:
-    text_size: md
-    format:
-      timeStyle: short
-      dateStyle: short
